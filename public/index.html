@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShipLog Studio — Track 07: Post More Online</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">SL</div>
+        <div>
+          <div class="brand-title-row">
+            <h1>ShipLog Studio</h1>
+            <span class="track-pill">TRACK 07 · POST MORE ONLINE</span>
+          </div>
+          <p class="brand-sub">Turn raw hackathon milestones into high-converting threads, demo scripts &amp; SVG share cards</p>
+        </div>
+      </div>
+
+      <div class="topbar-status">
+        <span id="engineStatusBadge" class="status-pill status-muted">Checking AI engine…</span>
+        <span id="headerStreakBadge" class="status-pill status-fire">0-Day Streak</span>
+        <button id="newDraftBtn" type="button" class="btn btn-ghost">+ New Milestone</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- LEFT COLUMN: COMPOSER & HOOK COACH -->
+      <section class="panel composer-panel" aria-label="Milestone Composer">
+        <div class="panel-header">
+          <div>
+            <h2>1. Build Milestone Composer</h2>
+            <p class="panel-desc">Capture what shipped, what broke, and the proof — live previews update as you type.</p>
+          </div>
+          <button id="loadExampleBtn" type="button" class="btn btn-small btn-ghost">Load Sample</button>
+        </div>
+
+        <form id="composerForm" class="composer-form" autocomplete="off">
+          <div class="field-row three-col">
+            <label class="field">
+              <span>Project Name</span>
+              <input id="projectName" name="projectName" type="text" placeholder="e.g. PulseNote AI" required />
+            </label>
+            <label class="field">
+              <span>Hour / Day Mark</span>
+              <input id="hourMark" name="hourMark" type="text" placeholder="e.g. Hour 18" />
+            </label>
+            <label class="field">
+              <span>Voice Tone</span>
+              <select id="tone" name="tone">
+                <option value="builder">Builder (Practical)</option>
+                <option value="storyteller">Storyteller (Candid)</option>
+                <option value="technical">Technical (Deep Dive)</option>
+                <option value="punchy">Punchy (High Energy)</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Hook / Milestone Headline</span>
+            <input id="title" name="title" type="text" placeholder="e.g. Cut voice-to-action latency from 4.2s to 680ms" required />
+          </label>
+
+          <label class="field">
+            <span>What Actually Shipped</span>
+            <textarea id="milestone" name="milestone" rows="2" placeholder="Concrete feature or working demo slice shipped in this sprint..."></textarea>
+          </label>
+
+          <div class="field-row two-col">
+            <label class="field">
+              <span>What Broke / The Wall</span>
+              <textarea id="challenge" name="challenge" rows="2" placeholder="The bug, bottleneck, or setback you ran into..."></textarea>
+            </label>
+            <label class="field">
+              <span>The Breakthrough</span>
+              <textarea id="breakthrough" name="breakthrough" rows="2" placeholder="The insight or fix that unlocked progress..."></textarea>
+            </label>
+          </div>
+
+          <div class="field-row two-col">
+            <label class="field">
+              <span>Concrete Metric / Proof</span>
+              <input id="metric" name="metric" type="text" placeholder="e.g. 680ms p95 (6x faster), 18/18 tests green" />
+            </label>
+            <label class="field">
+              <span>Hashtags (comma or space)</span>
+              <input id="tags" name="tags" type="text" placeholder="BuildInPublic, Hackathon, NodeJS" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Call to Action (Question / Demo Invite)</span>
+            <input id="cta" name="cta" type="text" placeholder="e.g. What would you test first in this workflow?" />
+          </label>
+
+          <div class="composer-actions">
+            <button id="saveLogBtn" type="submit" class="btn btn-primary">Save to ShipLog</button>
+            <button id="polishBtn" type="button" class="btn btn-accent">Viral Polish ✨</button>
+            <button id="resetFormBtn" type="button" class="btn btn-ghost">Clear</button>
+          </div>
+        </form>
+
+        <!-- HOOK STRENGTH METER -->
+        <section class="hook-card" aria-label="Hook Strength Meter">
+          <div class="hook-top">
+            <div class="hook-score-ring">
+              <span id="hookScoreNumber" class="score-num">0</span>
+              <span class="score-cap">/100</span>
+            </div>
+            <div class="hook-meta">
+              <div class="hook-title-row">
+                <h3>Hook Strength Meter</h3>
+                <span id="hookGradeBadge" class="grade-pill">B</span>
+              </div>
+              <p id="hookLabelText" class="hook-label">Calculating engagement potential…</p>
+            </div>
+          </div>
+
+          <div id="hookBreakdown" class="breakdown-grid"></div>
+          <ul id="hookSuggestions" class="coach-tips"></ul>
+        </section>
+      </section>
+
+      <!-- RIGHT COLUMN: MULTI-PLATFORM STUDIO & SVG CARD -->
+      <section class="panel preview-panel" aria-label="Multi-Platform Post Preview">
+        <div class="panel-header">
+          <div>
+            <h2>2. Creator Output Studio</h2>
+            <p id="editingIndicator" class="panel-desc">Live draft preview — save to persist &amp; track streak.</p>
+          </div>
+          <div class="preview-toolbar">
+            <button id="copyActiveBtn" type="button" class="btn btn-small btn-primary">One-Click Copy</button>
+            <button id="markPostedBtn" type="button" class="btn btn-small btn-mint">Mark as Posted 🚀</button>
+          </div>
+        </div>
+
+        <div class="platform-tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="xThread" role="tab" aria-selected="true">X / Twitter Thread</button>
+          <button type="button" class="tab-btn" data-tab="linkedin" role="tab" aria-selected="false">LinkedIn Post</button>
+          <button type="button" class="tab-btn" data-tab="demoScript" role="tab" aria-selected="false">45s Demo Script</button>
+          <button type="button" class="tab-btn" data-tab="shareCard" role="tab" aria-selected="false">SVG Share Card</button>
+        </div>
+
+        <div id="polishBanner" class="polish-drawer hidden">
+          <div class="polish-header">
+            <div>
+              <span id="polishModePill" class="status-pill status-accent">Template Engine</span>
+              <span id="polishScorePill" class="score-mini">Hook 0/100</span>
+            </div>
+            <div class="polish-actions">
+              <button id="copyPolishedBtn" type="button" class="btn btn-small btn-ghost">Copy Polished</button>
+              <button id="dismissPolishBtn" type="button" class="btn btn-small btn-ghost">Dismiss</button>
+            </div>
+          </div>
+          <p id="polishNote" class="polish-note"></p>
+          <pre id="polishOutput" class="polish-text"></pre>
+        </div>
+
+        <div id="tabContent" class="tab-content">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM SECTION: STREAK BOARD & TIMELINE -->
+    <section class="panel streak-panel" aria-label="Build-in-Public Streak Board">
+      <div class="panel-header">
+        <div>
+          <h2>3. Build-in-Public Streak Board &amp; Ship Timeline</h2>
+          <p class="panel-desc">Consistency compounds attention. Log daily milestones and mark platforms posted to grow your streak.</p>
+        </div>
+        <div id="badgesRow" class="badges-row"></div>
+      </div>
+
+      <div class="streak-grid">
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <span class="kpi-label">Current Streak</span>
+            <strong id="kpiCurrentStreak" class="kpi-value fire">0 days</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Longest Streak</span>
+            <strong id="kpiLongestStreak" class="kpi-value">0 days</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Published Posts</span>
+            <strong id="kpiPublished" class="kpi-value mint">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Top Hook Score</span>
+            <strong id="kpiTopScore" class="kpi-value">0/100</strong>
+          </div>
+        </div>
+
+        <div class="heatmap-box">
+          <div class="heatmap-header">
+            <span>Last 14 Days Activity</span>
+            <span class="heatmap-legend">
+              <i class="dot dot-0"></i> None
+              <i class="dot dot-draft"></i> Drafted
+              <i class="dot dot-pub"></i> Posted
+            </span>
+          </div>
+          <div id="heatmapGrid" class="heatmap-cells"></div>
+        </div>
+      </div>
+
+      <div id="logsTimeline" class="timeline-grid"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

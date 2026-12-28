@@ -1,0 +1,21 @@
+{
+  "name": "shiplog-studio",
+  "version": "1.0.0",
+  "description": "ShipLog Studio — Build-in-Public Hackathon Social Post, Hook Scorer & Share-Card Generator (Track 07: Post More Online)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "hackathon",
+    "build-in-public",
+    "social-media",
+    "nodejs",
+    "shiplog"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
