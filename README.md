@@ -2,47 +2,57 @@
 
 > **Resolution 07:** *"Share your hackathon build journey in the most engaging social post."*
 
-**ShipLog Studio** is a zero-dependency creator studio built with Node.js v22 that turns raw hackathon build milestones into high-converting social content, scored hooks, downloadable 1200×630 SVG share cards, and a build-in-public posting streak board.
+**ShipLog Studio** is a zero-dependency creator studio built with Node.js v22 and **Sarvam AI** that turns raw hackathon build milestones into high-converting X threads, LinkedIn posts, timed 45s demo scripts with voiceover audio, scored hooks, and downloadable 1200×630 SVG share cards.
+
+---
+
+## Sarvam AI Deep Integration
+
+| Sarvam Capability | Model / Endpoint | Role in ShipLog Studio |
+| --- | --- | --- |
+| **Viral Post Polisher** | `sarvam-105b-conversations` (`/v1/chat/completions`) | Rewrites raw build milestones into authentic X threads, LinkedIn breakdowns, or 45s demo scripts without buzzword fluff (`POST /api/polish`). |
+| **Calibrated Virality Scorer** | `sarvam-prism` (`/v2/systemone`) | Evaluates polished hooks for scroll-stopping proof (`scroll_stopper`), `best_platform`, and `virality_score` (`1–5`). |
+| **45s Demo Voiceover Preview** | `bulbul:v4-flash` (`/text-to-speech`) | Synthesizes spoken audio for your demo script or post directly from **Voiceover (Bulbul v4)**. |
+| **Regional Build-in-Public Reach** | `sarvam-translate:v1` (`/translate`) | Translates polished posts into Hindi, Tamil, Marathi, or Bengali right inside the polish drawer. |
+| **Voice & Copilot Drawer** | `saaras:v4`, `sarvam-105b-conversations` | Embedded **Sarvam AI Studio** drawer (`public/sarvam-widget.js`) for voice idea dumps (`/api/sarvam/*`). |
+
+When `SARVAM_API_KEY` is unset or offline, ShipLog Studio falls back cleanly to its deterministic viral-polish template engine and 5-dimension hook scorer.
 
 ---
 
 ## Features
 
-- **Build-Milestone Composer**: Log what you shipped, what broke, your breakthrough, concrete metrics, tags, and tone (`Builder`, `Storyteller`, `Technical`, `Punchy`).
-- **Multi-Platform Post Generator**:
-  - **X / Twitter Thread**: Auto-chunked, numbered (`1/5`–`5/5`) tweets enforced within the 280-character limit with live per-tweet character badges.
-  - **LinkedIn Build-in-Public Post**: Scannable narrative formatted with hook, tension, proof points, and discussion CTA.
-  - **45-Second Demo Script**: Timed Loom/Reels/Shorts voiceover script (`[0:00-0:07]` Hook → `[0:07-0:20]` Problem → `[0:20-0:42]` Breakthrough → `[0:42-0:55]` Proof & CTA).
-- **Engagement & Hook Scorer (0–100)**: Real-time 5-dimension evaluation (`Curiosity & Hook`, `Specificity & Proof`, `Story Arc`, `Readability`, `Call to Action`) with grades (`S` / `A` / `B` / `C`) and coaching suggestions.
-- **SVG Share-Card Visual Previewer**: Live 1200×630 SVG card renderer with 3 visual themes (`Obsidian Amber`, `Midnight Mint`, `Editorial Paper`), one-click SVG copy, and `.svg` download.
-- **Posting Streak Board**: Tracks consecutive shipping days, longest streak, published platforms, 14-day activity heatmap, and milestone badges.
-- **Optional Sarvam AI Viral Polish**: Set `SARVAM_API_KEY` to polish drafts via Sarvam AI (`sarvam-m`), with automatic fallback to the built-in deterministic viral-polish template engine when no key is configured.
-- **Zero External Dependencies**: Uses only Node.js v22 built-ins (`http`, `fs`, `path`, `crypto`, `node:test`, `node:assert`) and persists data locally to `data/store.json`.
+- **Build-Milestone Composer**: Capture what shipped, what broke, your breakthrough, concrete metrics, tags, and tone.
+- **Multi-Platform Output Studio**: X/Twitter threads (`<=280` chars/tweet), LinkedIn posts, 45s timed demo scripts, and 3-theme 1200×630 SVG share cards.
+- **Engagement & Hook Scorer (`0–100`)**: Real-time 5-dimension score (`S/A/B/C`) plus Sarvam Prism virality evaluation.
+- **Build-in-Public Streak Board**: 14-day activity heatmap, badges, and published platform tracking persisted in `data/store.json`.
+- **Zero External Dependencies**: Pure Node.js v22 built-ins.
 
 ---
 
 ## Quick Start
 
 ```bash
-cd C:\Users\Atharva\.gemini\antigravity\scratch\sarvam-hackathon-9-tracks\07-post-more-online
 npm start
 ```
 
 Open **http://localhost:3007** in your browser.
 
-### Optional Environment Variables
+### Environment Variables
 
 | Variable | Default | Description |
 | --- | --- | --- |
 | `PORT` | `3007` | HTTP server port |
-| `SARVAM_API_KEY` | *(unset)* | Enables Sarvam AI viral-polish (`POST /api/polish`); falls back to built-in template engine if unset |
+| `SARVAM_API_KEY` | *(unset)* | Enables Sarvam 105B, Prism, Bulbul v4 & Translate (also auto-loaded from `.env`). |
 
-Example with Sarvam AI enabled (PowerShell):
+---
 
-```powershell
-$env:SARVAM_API_KEY="your-api-key"
-npm start
-```
+## 2-Minute Demo Walkthrough
+
+1. **Load a Milestone**: Click **Load Sample** (or type what you built) and watch the **Hook Strength Meter**, **X Thread**, **LinkedIn Post**, **45s Demo Script**, and **SVG Share Card** update live.
+2. **Polish & Score with Sarvam AI**: Click **Viral Polish ✨** to rewrite the active format via `sarvam-105b-conversations` and view the **Sarvam Prism** virality score (`1–5`) + best platform recommendation.
+3. **Translate & Voiceover**: Inside the polish drawer, select `Hindi` and click **Translate**, or click **Voiceover (Bulbul v4)** in the toolbar to hear the script spoken aloud.
+4. **Ship & Grow Streak**: Click **Mark as Posted 🚀** to log the milestone on the 14-day streak board.
 
 ---
 
@@ -50,22 +60,27 @@ npm start
 
 ```bash
 npm test
+# Optional live Sarvam SDK check:
+python sarvam_test.py
 ```
-
-Runs `node --test` (`tests/app.test.js`) against an ephemeral port `0` with an isolated test data file.
 
 ---
 
-## REST API Overview
+## Project Structure
 
-| Method & Endpoint | Description |
-| --- | --- |
-| `GET /api/health` | Service status & Sarvam AI key configuration flag |
-| `GET /api/logs` | List saved build logs, streak metrics, and summary stats |
-| `POST /api/logs` | Create a build log, generate posts + SVG card + hook score |
-| `PATCH /api/logs/:id` | Update a build log or mark platforms as published |
-| `DELETE /api/logs/:id` | Delete a build log entry |
-| `GET /api/logs/:id/card.svg` | Render raw `image/svg+xml` share card (`?theme=amber\|mint\|paper`) |
-| `POST /api/generate` | Stateless preview of multi-platform posts, hook score, and SVG card |
-| `POST /api/score` | Score any custom hook/post text with coaching tips |
-| `POST /api/polish` | Viral-polish a draft via `SARVAM_API_KEY` or built-in template fallback |
+```text
+07-post-more-online/
+├── package.json
+├── README.md
+├── server.js                 # HTTP server, post generator, hook scorer, SVG renderer, Sarvam AI
+├── sarvam-suite.js           # Unified Sarvam AI client
+├── sarvam_test.py            # Python SDK live sanity check
+├── .env.example
+├── data/store.json
+├── public/
+│   ├── index.html
+│   ├── styles.css
+│   ├── app.js
+│   └── sarvam-widget.js
+└── tests/app.test.js
+```

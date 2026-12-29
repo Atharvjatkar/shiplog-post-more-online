@@ -4,6 +4,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const sarvamSuite = require('./sarvam-suite');
 
 const DEFAULT_PORT = Number(process.env.PORT) || 3007;
 const DEFAULT_DATA_FILE = path.join(__dirname, 'data', 'store.json');
@@ -731,9 +732,9 @@ async function polishWithSarvamOrFallback(input = {}, platform = 'xThread', opti
         'api-subscription-key': apiKey
       },
       body: JSON.stringify({
-        model: 'sarvam-m',
-        temperature: 0.7,
-        max_tokens: 450,
+        model: 'sarvam-105b-conversations',
+        temperature: 0.6,
+        max_tokens: 600,
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt }
@@ -766,12 +767,72 @@ async function polishWithSarvamOrFallback(input = {}, platform = 'xThread', opti
       tags: entry.tags
     });
 
+    let prismEvaluation = null;
+    try {
+      const prism = await sarvamSuite.decide({
+        apiKey,
+        fetchImpl: fetchFn,
+        state: content.slice(0, 900),
+        questions: {
+          scroll_stopper: {
+            type: 'noul',
+            instructions: 'Does the opening hook create immediate curiosity with concrete proof?'
+          },
+          best_platform: {
+            type: 'choice',
+            instructions: 'Where will this draft perform strongest?',
+            criteria: {
+              'X Thread': 'Punchy builder hook + rapid proof',
+              LinkedIn: 'Reflective engineering breakdown',
+              'Demo Video': 'Visual walkthrough voiceover'
+            }
+          },
+          virality_score: {
+            type: 'score',
+            instructions: 'Rate hook engagement strength 1 to 5',
+            criteria: ['1 - Generic', '2 - Mild', '3 - Decent', '4 - Sharp', '5 - Viral hook']
+          }
+        },
+        timeoutMs: 7000
+      });
+      if (prism?.answers?.best_platform) {
+        prismEvaluation = {
+          provider: 'sarvam-prism',
+          scrollStopper: (prism.answers.scroll_stopper?.noul ?? 0.7) >= 0.5,
+          bestPlatform: prism.answers.best_platform.choice,
+          viralityScore: Number(prism.answers.virality_score?.score || 4)
+        };
+      }
+    } catch {
+      prismEvaluation = null;
+    }
+
+    let translatedPolished = null;
+    if (options.targetLanguage && options.targetLanguage !== 'en-IN') {
+      try {
+        const tr = await sarvamSuite.translateText({
+          apiKey,
+          fetchImpl: fetchFn,
+          input: content.slice(0, 1200),
+          sourceLanguageCode: 'en-IN',
+          targetLanguageCode: options.targetLanguage
+        });
+        translatedPolished = tr.translatedText || null;
+      } catch {
+        translatedPolished = null;
+      }
+    }
+
     return {
       polished: content,
+      translatedPolished,
       mode: 'sarvam',
       platform,
       hookScore,
-      note: 'Polished via Sarvam AI (sarvam-m).'
+      prismEvaluation,
+      note: prismEvaluation
+        ? 'Polished via Sarvam AI (sarvam-105b-conversations + sarvam-prism).'
+        : 'Polished via Sarvam AI (sarvam-105b-conversations).'
     };
   } catch (err) {
     const fallback = templateViralPolish(input, platform);
@@ -865,6 +926,16 @@ function createServer(options = {}) {
     const method = (req.method || 'GET').toUpperCase();
 
     try {
+      if (
+        await sarvamSuite.handleSarvamRoutes(req, res, pathname, method, {
+          apiKey: options.sarvamApiKey,
+          appName: 'ShipLog Studio',
+          appRole: 'developer-advocate build-in-public content & hook strategist',
+        })
+      ) {
+        return;
+      }
+
       if (pathname === '/api/health' && method === 'GET') {
         const sarvamConfigured = Boolean(options.sarvamApiKey ?? process.env.SARVAM_API_KEY);
         sendJson(res, 200, {
@@ -1020,7 +1091,8 @@ function createServer(options = {}) {
           : 'xThread';
         const result = await polishWithSarvamOrFallback(body, platform, {
           sarvamApiKey: options.sarvamApiKey,
-          fetchFn: options.fetchFn
+          fetchFn: options.fetchFn,
+          targetLanguage: typeof body.targetLanguage === 'string' ? body.targetLanguage : 'en-IN'
         });
         sendJson(res, 200, result);
         return;
@@ -1048,9 +1120,11 @@ function createServer(options = {}) {
 }
 
 if (require.main === module) {
+  sarvamSuite.loadDotEnv(path.join(__dirname, '.env'));
+  const port = Number(process.env.PORT) || DEFAULT_PORT;
   const server = createServer();
-  server.listen(DEFAULT_PORT, () => {
-    console.log(`ShipLog Studio running at http://localhost:${DEFAULT_PORT}`);
+  server.listen(port, () => {
+    console.log(`ShipLog Studio running at http://localhost:${port}`);
   });
 }
 

@@ -519,9 +519,13 @@
         });
         state.polishData = res;
         el.polishBanner.classList.remove('hidden');
-        el.polishModePill.textContent = res.mode === 'sarvam' ? 'Sarvam AI (sarvam-m)' : 'Viral Template Engine';
+        el.polishModePill.textContent =
+          res.mode === 'sarvam'
+            ? `Sarvam AI (105B${res.prismEvaluation ? ' + Prism' : ''})`
+            : 'Viral Template Engine';
         el.polishModePill.className = `status-pill ${res.mode === 'sarvam' ? 'status-mint' : 'status-accent'}`;
-        el.polishScorePill.textContent = `Hook ${res.hookScore?.total ?? 0}/100 (${res.hookScore?.grade || 'A'})`;
+        const prismText = res.prismEvaluation ? ` · Prism ${res.prismEvaluation.viralityScore}/5 (${res.prismEvaluation.bestPlatform})` : '';
+        el.polishScorePill.textContent = `Hook ${res.hookScore?.total ?? 0}/100 (${res.hookScore?.grade || 'A'})${prismText}`;
         el.polishNote.textContent = res.note || '';
         el.polishOutput.textContent = res.polished || '';
         showToast('Viral polish ready!');
@@ -532,6 +536,75 @@
         el.polishBtn.textContent = 'Viral Polish ✨';
       }
     });
+
+    const speakPreviewBtn = document.getElementById('speakPreviewBtn');
+    if (speakPreviewBtn) {
+      speakPreviewBtn.addEventListener('click', async () => {
+        if (!state.previewData) return;
+        const { posts } = state.previewData;
+        const text =
+          state.polishData?.polished ||
+          (state.activeTab === 'linkedin'
+            ? posts.linkedin
+            : state.activeTab === 'demoScript'
+            ? posts.demoScript.joined
+            : posts.xThread.joined);
+        speakPreviewBtn.disabled = true;
+        speakPreviewBtn.textContent = 'Voicing...';
+        try {
+          const res = await api('/api/sarvam/tts', {
+            method: 'POST',
+            body: JSON.stringify({
+              text: String(text).slice(0, 900),
+              languageCode: 'en-IN',
+              speaker: 'shubh_enhi_ads'
+            })
+          });
+          if (res.audioBase64) {
+            const audio = new Audio(`data:${res.mimeType || 'audio/wav'};base64,${res.audioBase64}`);
+            await audio.play();
+            showToast('Playing Bulbul v4 demo voiceover');
+          } else if ('speechSynthesis' in window) {
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(String(text).slice(0, 500)));
+            showToast('Playing browser speech preview');
+          }
+        } catch (err) {
+          showToast(err.message);
+        } finally {
+          speakPreviewBtn.disabled = false;
+          speakPreviewBtn.textContent = 'Voiceover (Bulbul v4)';
+        }
+      });
+    }
+
+    const translatePolishBtn = document.getElementById('translatePolishBtn');
+    if (translatePolishBtn) {
+      translatePolishBtn.addEventListener('click', async () => {
+        const text = el.polishOutput.textContent.trim();
+        const lang = document.getElementById('polishLangSelect')?.value || 'hi-IN';
+        if (!text || lang === 'en-IN') {
+          showToast('Select a regional language to translate.');
+          return;
+        }
+        translatePolishBtn.disabled = true;
+        translatePolishBtn.textContent = 'Translating...';
+        try {
+          const res = await api('/api/sarvam/translate', {
+            method: 'POST',
+            body: JSON.stringify({ input: text.slice(0, 1200), sourceLanguageCode: 'en-IN', targetLanguageCode: lang })
+          });
+          if (res.translatedText) {
+            el.polishOutput.textContent = res.translatedText;
+            showToast(`Translated post to ${lang}`);
+          }
+        } catch (err) {
+          showToast(err.message);
+        } finally {
+          translatePolishBtn.disabled = false;
+          translatePolishBtn.textContent = 'Translate';
+        }
+      });
+    }
 
     el.copyPolishedBtn.addEventListener('click', () => {
       if (state.polishData?.polished) {

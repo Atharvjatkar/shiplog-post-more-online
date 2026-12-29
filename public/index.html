@@ -132,6 +132,7 @@
             <p id="editingIndicator" class="panel-desc">Live draft preview — save to persist &amp; track streak.</p>
           </div>
           <div class="preview-toolbar">
+            <button id="speakPreviewBtn" type="button" class="btn btn-small btn-ghost">Voiceover (Bulbul v4)</button>
             <button id="copyActiveBtn" type="button" class="btn btn-small btn-primary">One-Click Copy</button>
             <button id="markPostedBtn" type="button" class="btn btn-small btn-mint">Mark as Posted 🚀</button>
           </div>
@@ -151,6 +152,14 @@
               <span id="polishScorePill" class="score-mini">Hook 0/100</span>
             </div>
             <div class="polish-actions">
+              <select id="polishLangSelect" class="btn btn-small btn-ghost" style="padding:0.25rem 0.5rem;">
+                <option value="en-IN">English</option>
+                <option value="hi-IN">Hindi</option>
+                <option value="ta-IN">Tamil</option>
+                <option value="mr-IN">Marathi</option>
+                <option value="bn-IN">Bengali</option>
+              </select>
+              <button id="translatePolishBtn" type="button" class="btn btn-small btn-ghost">Translate</button>
               <button id="copyPolishedBtn" type="button" class="btn btn-small btn-ghost">Copy Polished</button>
               <button id="dismissPolishBtn" type="button" class="btn btn-small btn-ghost">Dismiss</button>
             </div>
@@ -214,5 +223,6 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   <script src="/app.js"></script>
+  <script src="/sarvam-widget.js" defer></script>
 </body>
 </html>

@@ -324,5 +324,10 @@ describe('ShipLog Studio unit & API tests', () => {
     } finally {
       await new Promise((resolve) => sarvamSrv.server.close(resolve));
     }
+
+    const capRes = await fetch(`${baseUrl}/api/sarvam/capabilities`);
+    assert.equal(capRes.status, 200);
+    const cap = await capRes.json();
+    assert.equal(cap.ok, true);
   });
 });
